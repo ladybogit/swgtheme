@@ -189,7 +189,7 @@ Clear browser cache and WordPress caches after upgrading.
 
 == Credits ==
 
-* Theme developed by Tekaoh
+* Theme developed by LadyBogit
 * Designed for Star Wars Galaxies gaming communities
 
 == Support ==
