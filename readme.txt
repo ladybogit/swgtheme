@@ -1,5 +1,5 @@
 === SWG Theme ===
-Contributors: Tekaoh
+Contributors: LadyBogit
 Tags: star-wars-galaxies, gaming, responsive, dark-mode, custom-admin
 Requires at least: 5.0
 Tested up to: 6.9
