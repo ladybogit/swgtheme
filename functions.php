@@ -83,7 +83,7 @@ function load_css() {
 	wp_enqueue_style( 'bootstrap' );
 
 	wp_register_style( 'stylesheet', get_template_directory_uri() . '/css/main.css', 
-		array(), SWGTHEME_VERSION, 'all' );
+		array(), time(), 'all' );
 	wp_enqueue_style( 'stylesheet' );
 
 	wp_register_style( 'swg_styles', get_template_directory_uri() . '/css/swg-slider.css', 
@@ -102,7 +102,7 @@ function load_css() {
 	// Dark mode stylesheet
 	if ( get_option( 'swgtheme_enable_dark_mode', '1' ) === '1' ) {
 		wp_register_style( 'swg_dark_mode', get_template_directory_uri() . '/css/dark-mode.css',
-			array( 'swg_custom_colors' ), SWGTHEME_VERSION, 'all' );
+			array( 'swg_custom_colors' ), time(), 'all' );
 		wp_enqueue_style( 'swg_dark_mode' );
 		
 		// Add dark mode background image if set
@@ -117,6 +117,16 @@ function load_css() {
 	wp_register_style( 'swg_print', get_template_directory_uri() . '/css/print.css',
 		array(), SWGTHEME_VERSION, 'print' );
 	wp_enqueue_style( 'swg_print' );
+
+	if ( is_rtl() ) {
+		wp_enqueue_style(
+			'swg_rtl',
+			get_template_directory_uri() . '/rtl.css',
+			array( 'bootstrap', 'stylesheet', 'swg_custom_colors' ),
+			SWGTHEME_VERSION,
+			'all'
+		);
+	}
 	
 	// Integration styles (CF7, Gravity Forms, bbPress)
 	if ( get_option( 'swgtheme_cf7_custom_styles', '1' ) === '1' || 
@@ -524,8 +534,8 @@ header .top-menu li a:hover {
 ";
 
 	// Column background colors
-	$col_lg_3_bg = get_option( 'swgtheme_col_lg_3_bg_color', '#ffffff' );
-	$col_lg_9_bg = get_option( 'swgtheme_col_lg_9_bg_color', '#ffffff' );
+	$col_lg_3_bg = get_option( 'swgtheme_col_lg_3_bg_color', '#1a1a1a' );
+	$col_lg_9_bg = get_option( 'swgtheme_col_lg_9_bg_color', '#1a1a1a' );
 	
 	$custom_css .= "
 /* Column Background Colors */
@@ -1159,6 +1169,7 @@ function swg_function( $type = 'swg_function' ) {
 
 	$result = '<div class="slider-wrapper theme-default">';
 	$result .= '<div id="slider" class="swgSlider" style="position: relative;">';
+	$has_gallery_image = false;
 
 	$loop = new WP_Query( $args );
 	
@@ -1176,9 +1187,42 @@ function swg_function( $type = 'swg_function' ) {
 					esc_url( $the_url[0] ),
 					esc_attr( get_the_title() )
 				);
+				$has_gallery_image = true;
 			}
 		}
 		wp_reset_postdata();
+	}
+	
+	// Keep the gallery populated on virtual/plugin pages where the query may reset
+	// or the image post loop may otherwise be unavailable.
+	if ( ! $has_gallery_image ) {
+		$fallback_attachment = get_posts(
+			array(
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit',
+				'post_mime_type' => 'image',
+				'posts_per_page' => 1,
+				's'              => 'star wars galaxies',
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+			)
+		);
+
+		if ( ! empty( $fallback_attachment ) ) {
+			$fallback_image = wp_get_attachment_image_url( $fallback_attachment[0]->ID, 'full' );
+		}
+
+		if ( empty( $fallback_image ) ) {
+			$upload_dir = wp_upload_dir();
+			$fallback_image = trailingslashit( $upload_dir['baseurl'] ) . '2026/12/star-wars-galaxies-space-battles.avif';
+		}
+		$result .= sprintf(
+			'<img title="%s" src="%s" data-thumb="%s" alt="%s"/>',
+			esc_attr__( 'Gallery', 'swgtheme' ),
+			esc_url( $fallback_image ),
+			esc_url( $fallback_image ),
+			esc_attr__( 'Gallery', 'swgtheme' )
+		);
 	}
 	
 	// Add caption if enabled
@@ -1638,7 +1682,16 @@ class swg_Widget extends WP_Widget {
 			#' . esc_attr( $widget_id ) . ' .carousel-inner,
 			#' . esc_attr( $widget_id ) . ' .carousel-item,
 			#' . esc_attr( $widget_id ) . ' .carousel-item img {
-				max-height: ' . esc_attr( $slider_height ) . 'px;
+					height: 400px;
+					max-height: 400px;
+			}
+			#' . esc_attr( $widget_id ) . ' .slider-wrapper,
+			#' . esc_attr( $widget_id ) . ' #slider,
+			#' . esc_attr( $widget_id ) . ' #slider img {
+				width: 100%;
+					height: 400px;
+					max-height: 400px;
+				object-fit: cover;
 			}
 		</style>';
 		
@@ -2243,17 +2296,15 @@ function swgtheme_add_admin_page() {
 		'swgtheme_performance_page'
 	);
 	
-	// Add System Info page (hidden from menu, only accessible from dev tools)
-	if ( function_exists( 'SWGTheme_Dev_Tools::is_dev_mode' ) && SWGTheme_Dev_Tools::is_dev_mode() ) {
-		add_submenu_page(
-			null, // Hidden from menu
-			__( 'System Information', 'swgtheme' ),
-			__( 'System Info', 'swgtheme' ),
-			'manage_options',
-			'swg-system-info',
-			'swgtheme_system_info_page'
-		);
-	}
+	// Add System Info page (hidden from menus; accessible to administrators).
+	add_submenu_page(
+		null,
+		__( 'System Information', 'swgtheme' ),
+		__( 'System Info', 'swgtheme' ),
+		'manage_options',
+		'swg-system-info',
+		'swgtheme_system_info_page'
+	);
 }
 add_action( 'admin_menu', 'swgtheme_add_admin_page', 10 );
 
@@ -2313,7 +2364,34 @@ function swgtheme_system_info_page() {
 	<div class="wrap">
 		<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 		
+		<style>
+			.swg-system-info {
+				max-width: 1200px;
+				margin-top: 20px;
+			}
+			.swg-system-info-card {
+				margin-bottom: 20px;
+				padding: 18px;
+				background: #fff;
+				border: 1px solid #ccd0d4;
+				border-radius: 4px;
+				box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+			}
+			.swg-system-info-card h2 {
+				margin: 0 0 12px;
+			}
+			.swg-system-info-card .widefat {
+				table-layout: fixed;
+				width: 100%;
+			}
+			.swg-system-info-card .widefat th {
+				width: 300px;
+				word-break: break-word;
+			}
+		</style>
+
 		<div class="swg-system-info">
+			<div class="swg-system-info-card">
 			<h2>Server Environment</h2>
 			<table class="widefat striped">
 				<tbody>
@@ -2367,8 +2445,10 @@ function swgtheme_system_info_page() {
 					</tr>
 				</tbody>
 			</table>
+			</div>
 			
-			<h2 style="margin-top:30px;">Database</h2>
+			<div class="swg-system-info-card">
+			<h2>Database</h2>
 			<table class="widefat striped">
 				<tbody>
 					<tr>
@@ -2389,8 +2469,10 @@ function swgtheme_system_info_page() {
 					</tr>
 				</tbody>
 			</table>
+			</div>
 			
-			<h2 style="margin-top:30px;">Theme Features</h2>
+			<div class="swg-system-info-card">
+			<h2>Theme Features</h2>
 			<table class="widefat striped">
 				<tbody>
 					<tr>
@@ -2407,6 +2489,76 @@ function swgtheme_system_info_page() {
 					</tr>
 				</tbody>
 			</table>
+			</div>
+
+			<div class="swg-system-info-card">
+				<h2>PHP Information</h2>
+			<div class="swg-phpinfo-box" style="margin-top:10px;padding:15px;background:#fff;border:1px solid #ccd0d4;overflow:auto;max-height:700px;box-sizing:border-box;">
+				<style>
+					.swg-phpinfo-box table {
+						width: 100% !important;
+						border-collapse: collapse;
+						font-size: 12px;
+						table-layout: fixed;
+					}
+					.swg-phpinfo-box td,
+					.swg-phpinfo-box th {
+						border: 1px solid #ccd0d4 !important;
+						padding: 6px 8px;
+						text-align: left;
+						word-break: break-word;
+					}
+					.swg-phpinfo-box h1,
+					.swg-phpinfo-box h2 {
+						margin-top: 10px;
+						padding: 8px;
+						background: #f6f7f7;
+					}
+					.swg-phpinfo-box h1 {
+						font-size: 20px;
+					}
+					.swg-phpinfo-box h2 {
+						font-size: 16px;
+					}
+					.swg-phpinfo-box .e {
+						background: #e5f5fa !important;
+						font-weight: bold;
+						width: 30% !important;
+					}
+					.swg-phpinfo-box .v {
+						background: #fff !important;
+						word-break: break-word;
+					}
+					.swg-phpinfo-box .h {
+						background: #2271b1 !important;
+						color: #fff;
+					}
+					.swg-phpinfo-box img,
+					.swg-phpinfo-box a[href="#top"],
+					.swg-phpinfo-box a[name="top"] {
+						display: none;
+					}
+				</style>
+				<?php
+				if ( ! current_user_can( 'manage_options' ) ) {
+					wp_die( esc_html__( 'You do not have permission to view PHP information.', 'swgtheme' ) );
+				}
+
+				ob_start();
+				phpinfo( INFO_GENERAL | INFO_CONFIGURATION | INFO_MODULES );
+				$phpinfo = ob_get_clean();
+
+				if ( preg_match( '/<body[^>]*>(.*)<\/body>/is', $phpinfo, $matches ) ) {
+					$phpinfo = $matches[1];
+				}
+
+				$phpinfo = preg_replace( '/<style[^>]*>.*?<\/style>/is', '', $phpinfo );
+				$phpinfo = preg_replace( '/<a[^>]+name=["\']top["\'][^>]*>.*?<\/a>/is', '', $phpinfo );
+				$phpinfo = preg_replace( '/<a[^>]+href=["\']#top["\'][^>]*>.*?<\/a>/is', '', $phpinfo );
+				echo $phpinfo;
+				?>
+			</div>
+			</div>
 			
 			<p style="margin-top:30px;">
 				<a href="<?php echo wp_nonce_url( admin_url( 'admin-post.php?action=swg_clear_cache' ), 'swg_clear_cache' ); ?>" class="button button-secondary">Clear All Caches</a>
@@ -3762,7 +3914,7 @@ function swgtheme_options_page() {
 							<input type="color" 
 								id="swgtheme_col_lg_3_bg_color" 
 								name="swgtheme_col_lg_3_bg_color" 
-								value="<?php echo esc_attr( get_option( 'swgtheme_col_lg_3_bg_color', '#ffffff' ) ); ?>" />
+								value="<?php echo esc_attr( get_option( 'swgtheme_col_lg_3_bg_color', '#1a1a1a' ) ); ?>" />
 							<p class="description">
 								<?php esc_html_e( 'Background color for sidebar column (.col-lg-3)', 'swgtheme' ); ?>
 							</p>
@@ -3779,7 +3931,7 @@ function swgtheme_options_page() {
 							<input type="color" 
 								id="swgtheme_col_lg_9_bg_color" 
 								name="swgtheme_col_lg_9_bg_color" 
-								value="<?php echo esc_attr( get_option( 'swgtheme_col_lg_9_bg_color', '#ffffff' ) ); ?>" />
+								value="<?php echo esc_attr( get_option( 'swgtheme_col_lg_9_bg_color', '#1a1a1a' ) ); ?>" />
 							<p class="description">
 								<?php esc_html_e( 'Background color for main content column (.col-lg-9)', 'swgtheme' ); ?>
 							</p>
@@ -11743,6 +11895,18 @@ function swgtheme_language_specific_menu( $args ) {
 add_filter( 'wp_nav_menu_args', 'swgtheme_language_specific_menu' );
 
 /**
+ * Do not turn an unconfigured side menu into a list of every WordPress page.
+ */
+function swgtheme_disable_empty_menu_fallback( $args ) {
+	if ( isset( $args['theme_location'] ) && 'side-menu' === $args['theme_location'] ) {
+		$args['fallback_cb'] = false;
+	}
+
+	return $args;
+}
+add_filter( 'wp_nav_menu_args', 'swgtheme_disable_empty_menu_fallback', 20 );
+
+/**
  * Register Language-specific Menu Locations
  */
 function swgtheme_register_language_menus() {
@@ -12914,7 +13078,7 @@ function swgtheme_add_security_headers() {
 		header( 'Content-Security-Policy: ' . $csp );
 	} else {
 		// Default CSP
-		header( "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self';" );
+		header( "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self';" );
 	}
 	
 	// Strict-Transport-Security (HSTS)
@@ -13796,7 +13960,7 @@ function swgtheme_critical_css() {
 		?>
 		<style id="critical-css">
 			body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,sans-serif}
-			.container{max-width:1140px;margin:0 auto;padding:0 15px}
+			.container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 			header{background:#000;color:#fff;padding:20px 0}
 			.navbar{display:flex;justify-content:space-between;align-items:center}
 			@media(max-width:768px){.navbar{flex-direction:column}}
@@ -13909,6 +14073,10 @@ add_action( 'admin_init', 'swgtheme_ensure_offline_page' );
  * Enqueue Developer Tools in Dev Mode
  */
 function swgtheme_dev_tools_enqueue() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
 	if ( ! SWGTheme_Dev_Tools::is_dev_mode() ) {
 		return;
 	}
@@ -13935,6 +14103,10 @@ add_action( 'wp_enqueue_scripts', 'swgtheme_dev_tools_enqueue' );
  * Add Developer Admin Bar Menu
  */
 function swgtheme_dev_admin_bar( $wp_admin_bar ) {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
 	if ( ! SWGTheme_Dev_Tools::is_dev_mode() ) {
 		return;
 	}
@@ -14012,6 +14184,10 @@ add_action( 'admin_post_swg_clear_cache', 'swgtheme_clear_cache' );
  * Development Footer Info
  */
 function swgtheme_dev_footer_info() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
 	if ( ! SWGTheme_Dev_Tools::is_dev_mode() ) {
 		return;
 	}

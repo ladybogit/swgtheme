@@ -17,8 +17,6 @@ get_header();
 ?>
 
 <div id="primary" class="content-area" style="max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
-	<main id="main" class="site-main">
-		
 		<div class="user-profile-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 8px; margin-bottom: 30px; text-align: center;">
 			<div class="user-avatar" style="margin-bottom: 20px;">
 				<?php echo get_avatar( $user->ID, 150, '', $user->display_name, array( 'class' => 'avatar-circle', 'style' => 'border-radius: 50%; border: 5px solid white; box-shadow: 0 4px 20px rgba(0,0,0,0.2);' ) ); ?>
@@ -164,7 +162,6 @@ get_header();
 			?>
 		</div>
 		
-	</main>
 </div>
 
 <style>

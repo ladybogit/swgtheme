@@ -1,0 +1,13 @@
+/*
+Theme Name: SWG Theme
+*/
+
+body.rtl {
+	direction: rtl;
+	unicode-bidi: isolate;
+}
+
+body.rtl .col-lg-3,
+body.rtl .col-lg-9 {
+	text-align: right;
+}

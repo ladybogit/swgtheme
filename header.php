@@ -72,3 +72,4 @@
 <div class="search-bar"><?php get_search_form();?></div></div>
 </header>
 </section>
+<main id="primary" class="site-main">

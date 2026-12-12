@@ -1,4 +1,10 @@
-<?php get_header();?>
+<?php
+/*
+Template Name: Full Page
+Template Post Type: page
+*/
+get_header();
+?>
 <section class="page-wrap"><div class="container">
 	<div id="swgimage"></div>
 	<section class="row">

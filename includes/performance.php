@@ -343,7 +343,7 @@ class SWGTheme_Performance {
 		return '
 body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif}
 header{background:#000;color:#fff;padding:1rem}
-.container{max-width:1200px;margin:0 auto;padding:0 15px}
+.container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 h1,h2,h3,h4,h5,h6{margin:0 0 1rem;line-height:1.2}
 a{color:#0073aa;text-decoration:none}
 img{max-width:100%;height:auto}

@@ -385,31 +385,7 @@
 		}
 		
 		initScrollToTop() {
-			const scrollBtn = document.createElement('button');
-			scrollBtn.className = 'scroll-to-top';
-			scrollBtn.innerHTML = '↑';
-			scrollBtn.setAttribute('aria-label', 'Scroll to top');
-			document.body.appendChild(scrollBtn);
-			
-			// Show/hide based on scroll position
-			const toggleButton = () => {
-				if (window.scrollY > 300) {
-					scrollBtn.classList.add('visible');
-				} else {
-					scrollBtn.classList.remove('visible');
-				}
-			};
-			
-			window.addEventListener('scroll', toggleButton, { passive: true });
-			
-			// Scroll to top on click
-			scrollBtn.addEventListener('click', () => {
-				window.scrollTo({
-					top: 0,
-					behavior: 'smooth'
-				});
-			});
-			
+			// The theme's .swg-back-to-top control is the single back-to-top implementation.
 			// Scroll progress indicator
 			const progressBar = document.createElement('div');
 			progressBar.className = 'scroll-progress';

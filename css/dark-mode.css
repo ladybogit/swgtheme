@@ -15,21 +15,40 @@
 
 /* Apply dark mode */
 [data-theme="dark"] body {
-	background-color: var(--bg-primary);
+	background-color: transparent;
 	color: var(--text-primary);
 }
 
 [data-theme="dark"] .page-wrap {
-	background-color: var(--bg-primary);
+	background-color: transparent;
 	color: var(--text-primary);
 }
 
 [data-theme="dark"] .container {
-	background-color: var(--bg-primary);
+	background-color: transparent;
+}
+
+[data-theme="dark"] .col-lg-3,
+[data-theme="dark"] .col-lg-9 {
+	background-color: var(--bg-primary) !important;
 }
 
 [data-theme="dark"] .row {
 	background-color: transparent;
+}
+
+[data-theme="dark"] .slide,
+[data-theme="dark"] .footer2 {
+	background-color: transparent;
+}
+
+[data-theme="dark"] #slide.slide,
+[data-theme="dark"] #slide.slide > .swg-auth-sidebar-widgets,
+[data-theme="dark"] #slide.slide > .swg-auth-sidebar-widgets > .widget,
+[data-theme="dark"] #slide.slide .swg-widget-slider,
+[data-theme="dark"] #slide.slide .slider-wrapper,
+[data-theme="dark"] #slide.slide #slider {
+	background: transparent !important;
 }
 
 [data-theme="dark"] .side-menu {
@@ -56,7 +75,7 @@
 }
 
 [data-theme="dark"] .footer2 {
-	background-color: var(--bg-secondary);
+	background-color: transparent !important;
 	color: var(--text-primary);
 }
 
@@ -78,6 +97,36 @@
 	background-color: var(--bg-secondary);
 	color: var(--text-primary);
 	border-color: var(--primary-color, #dc3545);
+}
+
+[data-theme="dark"] .comment-list .comment,
+[data-theme="dark"] .no-comments {
+	background-color: transparent;
+	color: var(--text-primary);
+}
+
+[data-theme="dark"] .comment-form input[type="text"],
+[data-theme="dark"] .comment-form input[type="email"],
+[data-theme="dark"] .comment-form input[type="url"],
+[data-theme="dark"] .comment-form textarea {
+	background-color: transparent;
+	color: var(--text-primary);
+	border-color: var(--border-color);
+}
+
+[data-theme="dark"] .comment-form input:focus,
+[data-theme="dark"] .comment-form textarea:focus {
+	background-color: transparent;
+	color: var(--text-primary);
+	border-color: var(--primary-color, #dc3545);
+}
+
+[data-theme="dark"] .comments-area,
+[data-theme="dark"] .comments-area p,
+[data-theme="dark"] .comments-area h2,
+[data-theme="dark"] .comments-area h3,
+[data-theme="dark"] .comments-area label {
+	color: var(--text-primary) !important;
 }
 
 [data-theme="dark"] .btn {
@@ -206,8 +255,8 @@ body,
 	justify-content: center;
 	cursor: pointer;
 	color: #fff;
-	opacity: 1;
-	visibility: visible;
+	opacity: 0;
+	visibility: hidden;
 	transition: all 0.3s ease;
 	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }

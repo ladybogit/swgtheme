@@ -17,6 +17,9 @@
 			
 			// Clone menu for mobile
 			var $mobileMenu = $('.top-menu').clone().addClass('swg-mobile-menu').removeClass('top-menu');
+			$mobileMenu.find('[id]').addBack('[id]').each(function() {
+				this.id = 'mobile-' + this.id;
+			});
 			$('body').append('<div class="swg-mobile-menu-overlay"></div>');
 			$('body').append($mobileMenu);
 			

@@ -8,6 +8,10 @@
 if ( post_password_required() ) {
 	return;
 }
+
+if ( get_the_ID() < 1 ) {
+	return;
+}
 ?>
 
 <div id="comments" class="comments-area">
@@ -40,7 +44,6 @@ if ( post_password_required() ) {
 					'style'       => 'ol',
 					'short_ping'  => true,
 					'avatar_size' => 60,
-					'callback'    => 'swgtheme_custom_comment',
 				)
 			);
 			?>

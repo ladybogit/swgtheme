@@ -32,7 +32,10 @@
 	<?php endif; ?>
 		<?php endwhile; else: endif;?>
 		<?php if ( is_singular() ) wp_enqueue_script( "comment-reply" ); ?>
-		<?php wp_list_comments( $args ); ?>
 		<div id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
-			<?php comments_template( $file, $separate_comments ); ?>
+			<?php
+			if ( get_the_ID() > 0 ) {
+				comments_template();
+			}
+			?>
 			
